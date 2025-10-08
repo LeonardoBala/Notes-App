@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { supabase } from '../lib/supabaseClient';
 
 const SideBar: React.FC = () => {
+    const router = useRouter();
 
     // Status SideBar
     const [isOpen, setIsOpen] = useState(false);
@@ -9,6 +12,16 @@ const SideBar: React.FC = () => {
     const toggleSideBar = () => setIsOpen(!isOpen);
     // Closing the SideBar
     const closeSideBar = () => setIsOpen(false);
+
+    // Logout function
+    const handleLogout = async () => {
+        try {
+            await supabase.auth.signOut();
+            router.push("/login");
+        } catch (error) {
+            console.error('Error logging out:', error);
+        }
+    };
     
     // Return SideBar
     return (
@@ -22,9 +35,9 @@ const SideBar: React.FC = () => {
             >
             
                 {/* 3 Lines */}
-                <div className="w-6 h-0.5 bg-slate-700 mb-1"></div>
-                <div className="w-6 h-0.5 bg-slate-700 mb-1"></div>
-                <div className="w-6 h-0.5 bg-slate-700"></div>
+                <div className="w-6 h-1 bg-slate-700 mb-1"></div>
+                <div className="w-6 h-1 bg-slate-700 mb-1"></div>
+                <div className="w-6 h-1 bg-slate-700 mb-1"></div>
             </button>
             )}
 
@@ -50,13 +63,23 @@ const SideBar: React.FC = () => {
                     ×
                 </button>
             </div>
-            <nav className="p-4 space-y-3">
-                <Link href="/" className="block hover:text-blue-500 transition-colors">🏠 All Notes</Link>
-                <Link href="/notes" className="block hover:text-blue-500 transition-colors">📋 My Notes</Link>
-                <Link href="/search" className="block hover:text-blue-500 transition-colors">🔍 Search</Link>
-                <Link href="/tags" className="block hover:text-blue-500 transition-colors">🏷️ Tags</Link>
-                <Link href="/pokemon" className="block hover:text-blue-500 transition-colors">🎁 Pokemon Collection</Link>
-            </nav>
+              <nav className="p-4 space-y-3">
+                  <Link href="/" className="block hover:text-blue-500 transition-colors">🏠 All Notes</Link>
+                  <Link href="/notes" className="block hover:text-blue-500 transition-colors">📋 My Notes</Link>
+                  <Link href="/search" className="block hover:text-blue-500 transition-colors">🔍 Search</Link>
+                  <Link href="/tags" className="block hover:text-blue-500 transition-colors">🏷️ Tags</Link>
+                  <Link href="/pokemon" className="block hover:text-blue-500 transition-colors">🎁 Pokemon Collection</Link>
+                  <Link href="/profile" className="block hover:text-blue-500 transition-colors">👤 Profile</Link>
+                  
+                  {/* Logout Button */}
+                  <button
+                      onClick={handleLogout}
+                      className="w-full text-left hover:text-red-500 transition-colors flex items-center gap-2 py-2 px-1 rounded hover:bg-red-50"
+                  >
+                      <span>🚪</span>
+                      <span>Logout</span>
+                  </button>
+              </nav>
             </div>
         </div>
     );

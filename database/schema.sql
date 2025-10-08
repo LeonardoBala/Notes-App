@@ -1,5 +1,5 @@
 -- schema.sql
--- PostgreSQL schema inferred from DatabaseSeedService seed code
+-- PostgreSQL schema compatible with Supabase (UUID-based auth.users)
 -- Use: psql -f schema.sql or include into your DB migration pipeline
 
 BEGIN;
@@ -61,19 +61,20 @@ CREATE TABLE priority_tasks (
     updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Drop your old users table if needed:
+-- DROP TABLE IF EXISTS users;
+
 CREATE TABLE users (
-    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    full_name varchar(255) NOT NULL,
-    email varchar(320) NOT NULL,
-    password_hash varchar(1024) NOT NULL,
-    profile_picture_url text,
-    is_active boolean NOT NULL DEFAULT true,
-    notification_preference_id integer,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    updated_at timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT users_email_unique UNIQUE (email),
-    CONSTRAINT fk_users_notification_pref FOREIGN KEY (notification_preference_id)
-        REFERENCES notification_preferences (id) ON DELETE SET NULL
+  id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name varchar(255) NOT NULL,
+  email varchar(320) NOT NULL UNIQUE,
+  profile_picture_url text,
+  is_active boolean NOT NULL DEFAULT true,
+  notification_preference_id integer,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT fk_users_notification_pref FOREIGN KEY (notification_preference_id)
+    REFERENCES notification_preferences (id) ON DELETE SET NULL
 );
 
 CREATE TABLE notifications (
@@ -82,7 +83,7 @@ CREATE TABLE notifications (
     is_read boolean NOT NULL DEFAULT false,
     scheduled_for timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
-    user_id integer NOT NULL,
+    user_id uuid NOT NULL,
     notification_type_id integer,
     CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
         REFERENCES users (id) ON DELETE CASCADE,
@@ -149,8 +150,8 @@ CREATE TABLE invites (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     status varchar(50) NOT NULL, -- e.g., Pending, Accepted, Rejected
     goal_id integer NOT NULL,
-    inviter_id integer NOT NULL,
-    invitee_id integer NOT NULL,
+    inviter_id uuid NOT NULL,
+    invitee_id uuid NOT NULL,
     permission_id integer NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
@@ -167,7 +168,7 @@ CREATE TABLE invites (
 CREATE TABLE goal_permissions (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     goal_id integer NOT NULL,
-    user_id integer NOT NULL,
+    user_id uuid NOT NULL,
     permission_id integer NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),

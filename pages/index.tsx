@@ -5,6 +5,8 @@ import { usePokemon } from "../hooks/usePokemon";
 import NoteForm from "../components/NoteForm";
 import NoteCard from "../components/NoteCard";
 import SideBar from "../components/SideBar";
+import UserGreeting from "../components/UserGreeting";
+import { supabase } from "../lib/supabaseClient";
 import { Note } from "../types";
 
 export default function HomePage() {
@@ -72,6 +74,17 @@ export default function HomePage() {
     setShowCreateForm(false);
   }
 
+  // Logout function
+  const handleLogout = async () => {
+    try {
+      await supabase.auth.signOut();
+      // Optionally redirect to login page or show success message
+      console.log('Logged out successfully');
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  };
+
   // Filter notes based on search query
   const filteredNotes = notes.filter(note => {
     if (!searchQuery.trim()) return true;
@@ -90,14 +103,29 @@ export default function HomePage() {
       <SideBar />
       <div className="p-6">
         <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold">My Notes</h1>
-          <button
-            onClick={handleCreateNew}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
-          >
-            + Create New Note
-          </button>
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold">My Notes</h1>
+              <UserGreeting />
+            </div>
+            <div className="flex items-center gap-3">
+            <button
+              onClick={handleCreateNew}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+            >
+              + Create New Note
+            </button>
+            <button
+              onClick={handleLogout}
+              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+              title="Logout"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Logout
+            </button>
+          </div>
         </div>
 
         {/* Search Bar */}
